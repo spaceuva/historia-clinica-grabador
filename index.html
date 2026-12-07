@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d2847">
+<title>Historia Clínica por Voz</title>
+<style>
+  /* ========================================================
+     CONFIG — pegá acá las dos URLs de tus páginas
+     ======================================================== */
+
+  :root{
+    --bg:#0d2847;
+    --bg-deep:#081a30;
+    --ink:#eaf1fb;
+    --ink-soft:#9fb4d0;
+    --accent:#4d94ff;
+    --accent-2:#38d9b0;
+    --card:#12325a;
+    --card-hover:#163a69;
+    --line:rgba(140,175,225,.16);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #1a4578 0%, transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, #0e3a5c 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+    position:relative; overflow:hidden;
+  }
+  /* onda de voz de fondo, sutil */
+  .bgwave{
+    position:fixed; inset:0; z-index:0; opacity:.07; pointer-events:none;
+    display:flex; align-items:center; justify-content:center; gap:5px;
+  }
+  .bgwave span{
+    width:7px; border-radius:6px; background:var(--accent);
+    animation:bw 3.4s ease-in-out infinite;
+  }
+  @keyframes bw{0%,100%{height:60px}50%{height:340px}}
+  @media (prefers-reduced-motion:reduce){ .bgwave span{animation:none} }
+
+  .wrap{position:relative; z-index:1; width:100%; max-width:460px; text-align:center}
+
+  .brand{
+    display:inline-flex; align-items:center; gap:11px;
+    margin-bottom:30px;
+  }
+  .brand .mark{
+    width:46px; height:46px; border-radius:13px;
+    background:linear-gradient(145deg,var(--accent),#2f6fd6);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 22px rgba(77,148,255,.35);
+  }
+  .brand .mark svg{width:25px;height:25px;fill:#fff}
+  .brand .name{font-size:15px; font-weight:600; letter-spacing:.2px; color:var(--ink)}
+  .brand .name small{display:block; font-size:11.5px; font-weight:400; color:var(--ink-soft); letter-spacing:.3px}
+
+  h1{
+    font-size:30px; line-height:1.12; font-weight:680; letter-spacing:-.5px;
+    margin-bottom:11px;
+  }
+  h1 .soft{color:var(--ink-soft); font-weight:400}
+  .lead{font-size:14.5px; color:var(--ink-soft); line-height:1.5; margin-bottom:34px; max-width:360px; margin-left:auto; margin-right:auto}
+
+  .opts{display:flex; flex-direction:column; gap:14px}
+
+  .opt{
+    display:flex; align-items:center; gap:16px; text-align:left;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:19px 20px;
+    text-decoration:none; color:inherit; cursor:pointer;
+    transition:transform .18s cubic-bezier(.2,.7,.3,1), background .18s, border-color .18s, box-shadow .18s;
+  }
+  .opt:hover,.opt:focus-visible{
+    background:var(--card-hover); border-color:rgba(140,175,225,.34);
+    transform:translateY(-2px); box-shadow:0 14px 34px rgba(5,18,36,.5);
+    outline:none;
+  }
+  .opt:active{transform:translateY(0)}
+  .opt .ic{
+    flex:0 0 auto; width:52px; height:52px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .opt.cargar .ic{background:linear-gradient(145deg,rgba(77,148,255,.22),rgba(77,148,255,.08)); border:1px solid rgba(77,148,255,.3)}
+  .opt.ver .ic{background:linear-gradient(145deg,rgba(56,217,176,.2),rgba(56,217,176,.06)); border:1px solid rgba(56,217,176,.3)}
+  .opt .ic svg{width:26px;height:26px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .opt.cargar .ic svg{stroke:var(--accent)}
+  .opt.ver .ic svg{stroke:var(--accent-2)}
+  .opt .txt{flex:1 1 auto; min-width:0}
+  .opt .txt h2{font-size:16.5px; font-weight:620; margin-bottom:3px; letter-spacing:-.2px}
+  .opt .txt p{font-size:12.8px; color:var(--ink-soft); line-height:1.4}
+  .opt .arrow{flex:0 0 auto; color:var(--ink-soft); transition:transform .18s, color .18s}
+  .opt .arrow svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .opt:hover .arrow,.opt:focus-visible .arrow{transform:translateX(4px); color:var(--ink)}
+
+  .foot{margin-top:30px; font-size:11.5px; color:var(--ink-soft); opacity:.7; line-height:1.5}
+
+  @media (max-width:380px){
+    h1{font-size:26px}
+    .opt{padding:17px 16px; gap:13px}
+    .opt .ic{width:46px;height:46px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bgwave" aria-hidden="true">
+  <span style="animation-delay:0s"></span><span style="animation-delay:.2s"></span>
+  <span style="animation-delay:.4s"></span><span style="animation-delay:.6s"></span>
+  <span style="animation-delay:.8s"></span><span style="animation-delay:.6s"></span>
+  <span style="animation-delay:.4s"></span><span style="animation-delay:.2s"></span>
+  <span style="animation-delay:0s"></span>
+</div>
+
+<div class="wrap">
+
+  <div class="brand">
+    <div class="mark">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>
+    </div>
+    <div class="name">Historia Clínica por Voz<small>Consultorio — panel de acceso</small></div>
+  </div>
+
+  <h1>Tu consultorio,<br><span class="soft">a una voz de distancia.</span></h1>
+  <p class="lead">Dictá la consulta y queda escrita sola, o buscá el historial de un paciente en segundos. Elegí qué querés hacer.</p>
+
+  <div class="opts">
+    <!-- Reemplazá el href por la URL de tu página de grabar/cargar -->
+    <a class="opt cargar" href="URL_CARGAR_CONSULTA">
+      <span class="ic">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 12a7 7 0 0 1-14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </span>
+      <span class="txt">
+        <h2>Cargar consulta</h2>
+        <p>Dictá una consulta nueva y se guarda en la historia clínica</p>
+      </span>
+      <span class="arrow"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+    </a>
+
+    <!-- Reemplazá el href por la URL de tu dashboard de consulta -->
+    <a class="opt ver" href="URL_VER_HISTORIAL">
+      <span class="ic">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <span class="txt">
+        <h2>Ver historial</h2>
+        <p>Buscá un paciente por DNI o nombre y mirá sus consultas</p>
+      </span>
+      <span class="arrow"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+    </a>
+  </div>
+
+  <p class="foot">Acceso para uso profesional · Los datos de los pacientes son confidenciales</p>
+
+</div>
+
+</body>
+</html>
